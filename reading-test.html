@@ -147,6 +147,15 @@
       border-radius: 8px; background: var(--surface-2); font-weight: 800; color: var(--primary);
     }
     .option:hover .opt-key { background: var(--tag-blue-bg); }
+    .option.is-selected { border-color: var(--primary); background: var(--tag-blue-bg); }
+    .option.is-selected .opt-key { background: var(--primary); color: var(--on-primary); }
+
+    .quiz-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
+    .quiz-nav .btn { min-height: 46px; padding: 0 24px; font-size: .95rem; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn:disabled:hover { background: var(--primary); }
+    .btn-ghost:disabled:hover { background: var(--surface); }
+    .btn:disabled:active { transform: none; }
 
     /* Result */
     .result-head { text-align: center; padding: 16px 0 28px; }
@@ -181,6 +190,7 @@
     @media (max-width: 680px) {
       .dim-grid { grid-template-columns: 1fr; }
       .question-card { padding: 24px 20px; }
+      .quiz-nav .btn { flex: 1; padding: 0 12px; }
       .result-body { padding: 24px 20px; }
       .view { padding: 32px 0 60px; }
     }
@@ -263,6 +273,10 @@
       <div class="question-card">
         <h2 id="questionText"></h2>
         <div class="options" id="optionsBox"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-ghost" type="button" id="prevBtn">← 上一题</button>
+          <button class="btn" type="button" id="nextBtn">下一题 →</button>
+        </div>
       </div>
     </section>
 
@@ -443,13 +457,26 @@ function renderQuestion() {
   $("questionText").textContent = stemOf(q);
   const box = $("optionsBox");
   box.innerHTML = "";
+  const saved = state.answers[state.idx];
   [["A", q.a], ["B", q.b]].forEach(([key, text]) => {
     const btn = document.createElement("button");
-    btn.className = "option";
+    btn.className = "option" + (saved && saved.pick === key ? " is-selected" : "");
     btn.innerHTML = `<span class="opt-key">${key}</span><span>${text}</span>`;
     btn.addEventListener("click", () => choose(key));
     box.appendChild(btn);
   });
+  updateNav();
+}
+
+/* 导航状态：首题禁「上一题」，未答禁「下一题」，末题改为「查看结果」 */
+function updateNav() {
+  const prev = $("prevBtn");
+  const next = $("nextBtn");
+  const last = state.idx === QUESTIONS.length - 1;
+  prev.disabled = state.idx === 0;
+  next.disabled = !state.answers[state.idx];
+  next.textContent = last ? "查看结果 →" : "下一题 →";
+  next.title = next.disabled ? "请先选择一个选项" : "";
 }
 
 /* 题干：取该维度统一引导句，避免每题重复前缀 */
@@ -465,7 +492,11 @@ function stemOf(q) {
 
 function choose(key) {
   const q = QUESTIONS[state.idx];
-  state.answers.push({ dim: q.dim, pick: key });
+  state.answers[state.idx] = { dim: q.dim, pick: key }; // 按题索引覆盖，回退修改不重复计分
+  goNext();
+}
+
+function goNext() {
   state.idx += 1;
   if (state.idx < QUESTIONS.length) {
     renderQuestion();
@@ -473,6 +504,10 @@ function choose(key) {
     $("progressBar").style.width = "100%";
     renderResult();
   }
+}
+
+function scrollToQuizTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function calcResult() {
@@ -537,6 +572,17 @@ $("retakeBtn").addEventListener("click", () => {
   state.idx = 0; state.answers = [];
   renderQuestion();
   showView("quiz");
+});
+$("prevBtn").addEventListener("click", () => {
+  if (state.idx === 0) return;
+  state.idx -= 1;
+  scrollToQuizTop();
+  renderQuestion();
+});
+$("nextBtn").addEventListener("click", () => {
+  if (!state.answers[state.idx]) return;
+  scrollToQuizTop();
+  goNext();
 });
 $("homeBtn").addEventListener("click", () => showView("home"));
 $("brandHome").addEventListener("click", (e) => { e.preventDefault(); showView("home"); });

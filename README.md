@@ -31,6 +31,7 @@ GitHub Pages，来源为默认分支（`main`）的根目录 `/`。推送后 Git
 - 结果文案：编辑文件内 `TYPES` 对象，键为四维度编码组合（能量 I/O · 感知 A/D · 评判 L/E · 节奏 C/F）。
 - 书单跳转链接：结果页「前往推荐书单」按钮的 `href`，当前指向 `https://wintermoon123.github.io/collection/推荐书单/index.html#recommend`，按需替换。
 - 配色与明暗主题：文件顶部 `:root` / `[data-theme="dark"]` 变量。
+- 答题导航：答题页 `#prevBtn` / `#nextBtn`；答案按题索引存于 `state.answers[state.idx]`，回退后重选会覆盖原答案且不重复计分。选择选项后仍自动进入下一题，导航按钮用于回看与前后跳转。
 - 修改测试页后，需同步更新 `index.html`（两份内容保持一致），否则 Pages 主页仍是旧版。
 
 ## 维度编码对照
