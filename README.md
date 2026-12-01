@@ -16,6 +16,7 @@
 | `index.html` | GitHub Pages 入口页，内容与 `reading-test.html` 一致 |
 | `reading-test.html` | 单文件自包含测试页（CSS / JS 全部内联，无外部资源依赖） |
 | `book-open.png` | 站点 favicon（24×24 PNG），通过 `<link rel="icon">` 相对路径引用 |
+| `.nojekyll` | 声明为纯静态站点，跳过 Jekyll 构建 |
 | `.gitignore` | 排除 macOS 系统文件与本地工作数据 |
 
 仓库地址：https://github.com/wintermoon123/readmbti
