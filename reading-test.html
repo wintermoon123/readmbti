@@ -74,7 +74,8 @@
     .header-inner { display: flex; align-items: center; gap: 16px; min-height: 68px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; }
     .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; }
-    .brand-mark svg { width: 24px; height: 24px; }
+    .brand-mark img { width: 24px; height: 24px; display: block; }
+    [data-theme="dark"] .brand-mark img { filter: invert(1); }
     .header-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
     .icon-btn {
       width: 44px; height: 44px; display: grid; place-items: center;
@@ -190,10 +191,7 @@
     <div class="wrap header-inner">
       <a class="brand" href="#" id="brandHome">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          </svg>
+          <img src="book-open.png" alt="" width="24" height="24">
         </span>
         当阅读遇到mbti
       </a>
