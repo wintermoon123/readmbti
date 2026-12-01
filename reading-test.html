@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>解锁你的阅读类型 | 读者四元测试</title>
+  <meta name="description" content="基于阅读倾向四元模型（Reader Tetrad），24 道题探索你和文本相遇的方式，匹配专属书单。趣味阅读偏好测试，非人格测评。">
+  <style>
+    /* ============ Design tokens（与主页同一套） ============ */
+    :root {
+      --bg: #FAFAF8;
+      --surface: #FFFFFF;
+      --surface-2: #F2F2EE;
+      --text: #111827;
+      --text-muted: #374151;
+      --border: #6B7280;
+      --border-soft: #D4D4CE;
+      --primary: #1E40AF;
+      --primary-hover: #172E7E;
+      --on-primary: #FFFFFF;
+      --focus: #B91C1C;
+      --shadow: 0 1px 2px rgba(17,24,39,.06), 0 8px 24px rgba(17,24,39,.05);
+      --tag-blue-bg: #DBEAFE; --tag-blue-text: #1E3A8A;
+      --tag-mint-bg: #D1FAE5; --tag-mint-text: #14532D;
+      --tag-peach-bg: #FCE7D3; --tag-peach-text: #7C2D12;
+      --tag-purple-bg: #EDE9FE; --tag-purple-text: #5B21B6;
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0C1424;
+      --surface: #142033;
+      --surface-2: #1B2A41;
+      --text: #F8FAFC;
+      --text-muted: #D5DEEB;
+      --border: #94A3B8;
+      --border-soft: #334155;
+      --primary: #93C5FD;
+      --primary-hover: #BFDBFE;
+      --on-primary: #0C1424;
+      --focus: #FCA5A5;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+      --tag-blue-bg: #1E3A8A; --tag-blue-text: #DBEAFE;
+      --tag-mint-bg: #14532D; --tag-mint-text: #D1FAE5;
+      --tag-peach-bg: #7C2D12; --tag-peach-text: #FCE7D3;
+      --tag-purple-bg: #5B21B6; --tag-purple-text: #EDE9FE;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: var(--primary); }
+    h1, h2, h3 { line-height: 1.25; letter-spacing: -0.02em; }
+    p { margin: 0 0 16px; }
+    .wrap { width: min(880px, calc(100% - 48px)); margin-inline: auto; }
+    :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+    /* ============ Header ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .header-inner { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .header-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* ============ Views ============ */
+    .view { display: none; padding: 48px 0 80px; }
+    .view.active { display: block; }
+
+    /* Home */
+    .hero { text-align: center; padding: 32px 0 24px; }
+    .hero .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--tag-blue-bg); color: var(--tag-blue-text);
+      font-weight: 700; font-size: .85rem; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 16px; }
+    .hero p.lead { font-size: 1.1rem; color: var(--text-muted); max-width: 560px; margin: 0 auto 12px; }
+    .disclaimer { font-size: .85rem; color: var(--text-muted); max-width: 560px; margin: 0 auto; }
+
+    .dim-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 36px 0; }
+    .dim-card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    }
+    .dim-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .dim-card .polarity { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    .chip { padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+    .chip-a { background: var(--tag-blue-bg); color: var(--tag-blue-text); }
+    .chip-b { background: var(--tag-mint-bg); color: var(--tag-mint-text); }
+    .dim-card p { font-size: .92rem; color: var(--text-muted); margin: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 52px; padding: 0 32px; border-radius: 12px; border: 0;
+      background: var(--primary); color: var(--on-primary);
+      font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      transition: background .16s ease, transform .12s ease;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(.98); }
+    .btn-ghost {
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-2); }
+    a.btn { text-decoration: none; }
+    .home-actions { text-align: center; margin-top: 12px; }
+
+    /* Quiz */
+    .quiz-top { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .quiz-count { font-weight: 700; color: var(--text-muted); font-size: .9rem; white-space: nowrap; }
+    .progress { flex: 1; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .25s ease; }
+
+    .question-card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow);
+    }
+    .question-card h2 { font-size: clamp(1.3rem, 3.2vw, 1.6rem); margin: 0 0 28px; }
+    .options { display: flex; flex-direction: column; gap: 14px; }
+    .option {
+      display: flex; gap: 14px; align-items: flex-start; text-align: left;
+      padding: 18px 20px; border: 2px solid var(--border-soft); border-radius: 12px;
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 1rem; line-height: 1.6; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+    }
+    .option:hover { border-color: var(--primary); background: var(--surface-2); }
+    .option .opt-key {
+      flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+      border-radius: 8px; background: var(--surface-2); font-weight: 800; color: var(--primary);
+    }
+    .option:hover .opt-key { background: var(--tag-blue-bg); }
+
+    /* Result */
+    .result-head { text-align: center; padding: 16px 0 28px; }
+    .result-head .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--tag-purple-bg); color: var(--tag-purple-text);
+      font-weight: 700; font-size: .85rem; margin-bottom: 18px;
+    }
+    .result-head h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: 0 0 14px; }
+    .result-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .result-tags .chip { font-size: .85rem; }
+
+    .result-body {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .result-body h3 { margin: 0 0 12px; font-size: 1.1rem; }
+    .result-body p.desc { font-size: 1rem; color: var(--text); margin: 0 0 18px; }
+    .tip-box {
+      padding: 16px 18px; border-left: 4px solid var(--rating, #B45309);
+      background: var(--surface-2); border-radius: 0 10px 10px 0;
+    }
+    .tip-box p { margin: 0; font-size: .95rem; color: var(--text-muted); }
+    .tie-box {
+      margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+      background: var(--tag-peach-bg); color: var(--tag-peach-text);
+      font-size: .92rem; font-weight: 600;
+    }
+    .result-foot { text-align: center; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    @media (max-width: 680px) {
+      .dim-grid { grid-template-columns: 1fr; }
+      .question-card { padding: 24px 20px; }
+      .result-body { padding: 24px 20px; }
+      .view { padding: 32px 0 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" id="brandHome">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </span>
+        解锁你的阅读类型
+      </a>
+      <div class="header-tools">
+        <button class="icon-btn" id="themeToggle" aria-label="切换明暗主题">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== 视图：首页 ===== -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <span class="eyebrow">阅读倾向四元模型 · Reader Tetrad</span>
+        <h1>解锁你的阅读类型</h1>
+        <p class="lead">阅读没有唯一正确的方式。有人在对话里读懂文字，有人在独处中慢慢沉淀；有人偏爱扎实的现实证据，有人沉醉于概念与想象；有人习惯严谨地搭建知识体系，有人享受随线索漫游的自由。</p>
+        <p class="lead">这份测试不评判性格，只观察你与文本互动的偏好。一共 24 道二选一题目，约 4–5 分钟，完成后获得专属阅读身份与适配书单。</p>
+      </div>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <h3>① 阅读能量取向</h3>
+          <div class="polarity">
+            <span class="chip chip-a">向外联结</span>
+            <span class="chip chip-b">向内深耕</span>
+          </div>
+          <p>读书是用来和他人、外部议题碰撞交流，还是独自沉淀、在自己的思考里慢慢发酵。</p>
+        </div>
+        <div class="dim-card">
+          <h3>② 文本感知取向</h3>
+          <div class="polarity">
+            <span class="chip chip-a">意义发散</span>
+            <span class="chip chip-b">实证锚定</span>
+          </div>
+          <p>优先抓取隐喻、联想与可能性，还是优先关注事实、案例与可验证的信息。</p>
+        </div>
+        <div class="dim-card">
+          <h3>③ 文本评判取向</h3>
+          <div class="polarity">
+            <span class="chip chip-a">逻辑审视</span>
+            <span class="chip chip-b">体验共情</span>
+          </div>
+          <p>第一标尺是论证、结构与逻辑自洽，还是人的感受、处境与生命体验。</p>
+        </div>
+        <div class="dim-card">
+          <h3>④ 阅读节奏取向</h3>
+          <div class="polarity">
+            <span class="chip chip-a">流动探索</span>
+            <span class="chip chip-b">闭环建构</span>
+          </div>
+          <p>随缘翻阅、允许中断、享受过程，还是规划进度、读完归档、搭建自己的知识体系。</p>
+        </div>
+      </div>
+
+      <div class="home-actions">
+        <button class="btn" id="startBtn">开始测试</button>
+      </div>
+      <p class="disclaimer" style="margin-top:24px;">本测试为趣味阅读偏好工具，结果仅反映你当下与文本互动的方式，不属于心理或人格测评。</p>
+    </section>
+
+    <!-- ===== 视图：答题 ===== -->
+    <section class="view" id="view-quiz">
+      <div class="quiz-top">
+        <span class="quiz-count" id="quizCount">1 / 24</span>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <div class="question-card">
+        <h2 id="questionText"></h2>
+        <div class="options" id="optionsBox"></div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：结果 ===== -->
+    <section class="view" id="view-result">
+      <div class="result-head">
+        <span class="eyebrow">你的阅读身份</span>
+        <h1 id="resultName"></h1>
+        <div class="result-tags" id="resultTags"></div>
+      </div>
+      <div class="result-body">
+        <h3>阅读画像</h3>
+        <p class="desc" id="resultDesc"></p>
+        <div class="tip-box"><p id="resultTip"></p></div>
+        <div class="tie-box" id="tieBox" hidden></div>
+      </div>
+      <div class="result-foot">
+        <a class="btn" href="https://wintermoon123.github.io/collection/推荐书单/index.html#recommend" target="_blank" rel="noopener">前往推荐书单</a>
+        <button class="btn btn-ghost" id="retakeBtn">重新测一次</button>
+        <button class="btn btn-ghost" id="homeBtn">返回首页</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ===================== 题库 =====================
+   dim: energy 能量 / perception 感知 / judgment 评判 / rhythm 节奏
+   选项 A 极性 / B 极性：
+   energy      A=O 向外联结   B=I 向内深耕
+   perception  A=D 意义发散   B=A 实证锚定
+   judgment    A=L 逻辑审视   B=E 体验共情
+   rhythm      A=F 流动探索   B=C 闭环建构
+==================================================== */
+const QUESTIONS = [
+  // —— 能量取向 ——
+  { dim: "energy", a: "和他人交流、交换看法，在对话中深化理解", b: "独自沉淀，让文字在自己的思考里慢慢发酵" },
+  { dim: "energy", a: "很想在社群或朋友圈分享这本书带来的观点", b: "先自己消化，不一定说出来" },
+  { dim: "energy", a: "喜欢读书会里的讨论碰撞、互相补充", b: "更享受安静共读、自己写笔记" },
+  { dim: "energy", a: "愿意直接和作者或其他读者展开辩论", b: "私下在心里保留不同看法" },
+  { dim: "energy", a: "在咖啡馆、书店等有人气的地方更有阅读状态", b: "独处、安静的环境最能读进去" },
+  { dim: "energy", a: "书中的启发常转成和别人聊天、协作的话题", b: "主要用于梳理自己的思考与决策" },
+
+  // —— 感知取向 ——
+  { dim: "perception", a: "它能不能带来新视角、脑洞与思想火花", b: "它能不能解释现实里真实存在的问题" },
+  { dim: "perception", a: "文字带来的象征感受、思想延伸", b: "内容是否贴合现实、可验证" },
+  { dim: "perception", a: "留意隐喻、意象与象征含义", b: "留意人物所处的现实处境与细节" },
+  { dim: "perception", a: "它打开了意想不到的想象空间", b: "它说清了你身边真实发生的事情" },
+  { dim: "perception", a: "概念新颖、观点反常识的书", b: "案例扎实、数据与事实充分的书" },
+  { dim: "perception", a: "常由一句话联想到别的领域、别的故事", b: "更关注书中具体信息与可引用的事实" },
+
+  // —— 评判取向 ——
+  { dim: "judgment", a: "论证逻辑是否严谨、观点自洽", b: "能不能打动我、唤起真切感受" },
+  { dim: "judgment", a: "读到矛盾、漏洞，会忍不住拆解辨析它的问题", b: "更容易被人物处境、情绪叙事牵引，共情里面的人" },
+  { dim: "judgment", a: "习惯抽离出来，客观审视作者的立场与推理", b: "愿意投入进去，体会文字里传递的生命体验" },
+  { dim: "judgment", a: "清晰辨析概念，把道理讲明白", b: "传递复杂难言的情绪与生命感受" },
+  { dim: "judgment", a: "感性但逻辑薄弱，会降低对它的评价", b: "论证不算严密，只要带来深刻触动依然很喜欢" },
+  { dim: "judgment", a: "辨析观点对错、论证是否成立", b: "交流阅读带来的感受与共鸣" },
+
+  // —— 节奏取向 ——
+  { dim: "rhythm", a: "随缘，读到不想读就放下，不强求读完", b: "按计划推进，希望完整读完，不轻易半途搁置" },
+  { dim: "rhythm", a: "很少做阅读计划，常常随手翻起偶然遇到的书", b: "会整理书单、规划阅读顺序，给自己设定阅读目标" },
+  { dim: "rhythm", a: "收获藏在感受里，不一定非要整理、复盘", b: "习惯整理笔记、梳理框架，完成闭环" },
+  { dim: "rhythm", a: "偏爱松散、多线索、没有固定结局的文字", b: "更喜欢有明确主线、结构清晰的作品" },
+  { dim: "rhythm", a: "常常同时摊开好几本书，想到哪本读哪本", b: "同时在读的书数量不多，先收尾再开启下一本" },
+  { dim: "rhythm", a: "不预设读完时限，跟着当下的阅读状态走", b: "拿到书会先预估进度，安排好什么时候读完" }
+];
+
+/* ===================== 维度元信息 ===================== */
+const DIM_META = {
+  energy:     { label: "阅读能量",  a: { code: "O", name: "向外联结" }, b: { code: "I", name: "向内深耕" } },
+  perception: { label: "文本感知",  a: { code: "D", name: "意义发散" }, b: { code: "A", name: "实证锚定" } },
+  judgment:   { label: "文本评判",  a: { code: "L", name: "逻辑审视" }, b: { code: "E", name: "体验共情" } },
+  rhythm:     { label: "阅读节奏",  a: { code: "F", name: "流动探索" }, b: { code: "C", name: "闭环建构" } }
+};
+const DIM_ORDER = ["energy", "perception", "judgment", "rhythm"];
+
+/* ===================== 16 类结果 ===================== */
+/* key = energy+perception+judgment+rhythm */
+const TYPES = {
+  "IALC": {
+    name: "考据建构者",
+    desc: "你读书追求扎实的证据、清晰的脉络，习惯独自梳理文本信息，读完后整理框架、沉淀成属于自己的知识体系。比起隐喻与遐想，你更信赖可核验的事实、严谨的论证。阅读对你是一场审慎的建构工作，你愿意投入耐心，把零散信息收拢、归档，建立稳定的认知底座。",
+    tip: "偶尔允许自己放下“必须理清”的目标，接纳一些没有标准答案的文字，会给你的认知带来新缝隙。"
+  },
+  "IAEC": {
+    name: "人间体察者",
+    desc: "你偏爱扎根现实的文字，擅长从真实的人和故事里读出重量。你习惯独自咀嚼文字里的处境与情绪，同时愿意为阅读设置节奏，尽量完整读完、留下记录。你不满足于冰冷的结论，也不沉迷空泛想象，在事实细节与个体感受之间找到自己的阅读重心。",
+    tip: "你拥有很强的共情与踏实吸收的能力，试着主动把你的体察整理出来，和他人交换视角。"
+  },
+  "IALF": {
+    name: "案例探索者",
+    desc: "你喜欢从真实案例、现实记录里寻找线索，独自辨析材料中的逻辑与矛盾。你不执着于一定要读完一本书，更享受顺着文本线索自由游走、发现疑点。对你来说，阅读是一场独立的田野式探索，事实是地图，而你的好奇心决定路线。",
+    tip: "自由探索很珍贵，但可以偶尔给自己一个小闭环，把零散的发现收拢沉淀。"
+  },
+  "IAEF": {
+    name: "现实漫游者",
+    desc: "你偏爱来自现实世界的故事与记录，在独处中和文字里的生命处境共振。你不被阅读计划束缚，随缘翻开、随时停下，沉浸在当下的感受里。你不追求宏大理论，更在意一个个具体的人、一段段真实的经历带给你的触动。",
+    tip: "你的阅读感受力很强，如果适时留下简短笔记，那些转瞬即逝的触动更容易被保存下来。"
+  },
+  "IDLC": {
+    name: "思想建筑师",
+    desc: "你擅长捕捉文字背后的概念、隐喻与可能性，独自推演不同想法之间的关联，并且倾向于搭建完整、自洽的思想框架。你享受抽象思辨，愿意沿着一条思想线索稳步推进，梳理出一套清晰的理解。阅读是你搭建精神秩序的方式。",
+    tip: "抽象建构之余，可以多回到现实案例里校验你的想法，避免思想悬浮。"
+  },
+  "IDEC": {
+    name: "精神寻路者",
+    desc: "你在文字里寻找精神共鸣与生命答案，对隐喻、象征、留白的文本格外敏感。你习惯独自消化这些感受，并且希望沿着一条线索持续阅读、慢慢靠近答案。你读书不是为了获取工具，而是为了理解自我、理解生命本身。",
+    tip: "你的阅读偏向向内求索，不必强迫自己立刻得到确定答案，漫长的阅读过程本身就是寻路。"
+  },
+  "IDLF": {
+    name: "概念漫游者",
+    desc: "你热爱概念、猜想、反常识的视角，独自在不同思想之间穿梭碰撞。你没有强烈的收尾执念，读到一处有趣的观点就可以转向新的方向。阅读是一场没有固定终点的思想漫游，你享受观点本身带来的智力刺激。",
+    tip: "漫游很自由，但部分重要的线索容易流失，可以偶尔做简短标记，留住闪光的思考。"
+  },
+  "IDEF": {
+    name: "诗意沉思者",
+    desc: "你很容易被文字里的意象、留白、朦胧的情绪打动，偏爱富有想象空间的文本。你习惯独自沉浸感受，随心境开启或放下一本书，不被进度、目标约束。对你而言，阅读是安静的沉思，是和文字之间温柔的、无目的的共鸣。",
+    tip: "这份柔软的感受力很珍贵，也可以试着把你的感受转化成文字，完成属于自己的表达。"
+  },
+  "OALC": {
+    name: "议题实践者",
+    desc: "你从现实材料、真实证据中汲取观点，喜欢在交流讨论中厘清逻辑。你会规划阅读目标，读完之后形成清晰判断，再带到议题讨论、项目实践里。你的阅读带有明确的公共属性：读书是为了看懂问题、落地行动。",
+    tip: "在辨析观点之余，也可以多留意议题里普通人的处境，平衡理性判断与人的温度。"
+  },
+  "OAEC": {
+    name: "共鸣传播者",
+    desc: "你被真实的人间故事打动，读完之后很愿意和别人分享这份感受，带动他人看见文本里的处境。你会稳定推进阅读，认真读完、沉淀感受，再向外传递。你的阅读价值不止属于自己，还在于把文字里的共情传递出去。",
+    tip: "传播共鸣的时候，也可以保留独立思考的空间，不必因为期待他人认同而修正自己真实感受。"
+  },
+  "OALF": {
+    name: "跨界观察者",
+    desc: "你习惯从现实材料里抓取信息，乐于和别人交流观点，同时不被固定阅读计划束缚。你常常顺着一场对话、一个案例，跳转至新的书籍与线索，在跨界的对比里发现新视角。阅读对你是持续的外部观察与信息交换。",
+    tip: "你擅长跨界串联，偶尔停下来，把交叉得到的线索收拢，形成稳定的判断。"
+  },
+  "OAEF": {
+    name: "故事分享者",
+    desc: "你热爱真实的故事、普通人的经历，读到动人之处，很想和身边人分享。你不执着于读完每一本书，喜欢随性翻阅，捕捉片段里的感动，再把这份故事带给别人。你的阅读是流动的、温暖的，以故事为载体连接人与人。",
+    tip: "享受分享的同时，也留出一段完全属于自己的阅读时间，好好沉淀不对外言说的感受。"
+  },
+  "ODLC": {
+    name: "观点引领者",
+    desc: "你对新视角、抽象概念、可能性保持敏锐，喜欢在讨论中推演、辨析观点。你倾向于有计划地读完一个主题，形成一套完整、有说服力的理解，再带到交流中碰撞。阅读是你打磨观点、和外部思想对话的方式。",
+    tip: "在追求观点有力的同时，留意不同视角里无法被逻辑覆盖的复杂部分。"
+  },
+  "ODEC": {
+    name: "灵感传递者",
+    desc: "你被富有想象空间的文字、意象、精神表达打动，读完之后愿意把这份灵感传递给他人。你会持续跟进一个主题的阅读，慢慢沉淀感受，再用分享唤起别人的共鸣。你读书是在收集精神微光，再向外传递。",
+    tip: "灵感传递很美好，也记得给自己留出独处消化的时间，让灵感充分扎根。"
+  },
+  "ODLF": {
+    name: "思辨冒险者",
+    desc: "你乐于接触新奇的思想、反常规的概念，喜欢和别人辩论、交换不同看法，没有必须读完的压力。你顺着思想的火花不断跳转，在一场场思想交锋里获得乐趣。阅读是一场开放的思辨冒险。",
+    tip: "冒险式思辨很容易追逐新想法，记得偶尔回头，检验这些观点是否经得起现实推敲。"
+  },
+  "ODEF": {
+    name: "灵感聚合者",
+    desc: "你对富有想象、留白、情绪张力的文本很敏感，喜欢在交流中交换感受，随缘翻书、随心意停下。你不追求固定结论，享受不同人、不同文字带来的多元灵感交汇。阅读是一场开放的、温柔的灵感聚会。",
+    tip: "你擅长接纳多元感受，也可以试着分辨哪些灵感真正契合你长期关心的命题。"
+  }
+};
+
+/* ===================== 状态与渲染 ===================== */
+const state = { idx: 0, answers: [] };
+
+const $ = (id) => document.getElementById(id);
+const views = { home: $("view-home"), quiz: $("view-quiz"), result: $("view-result") };
+
+function showView(name) {
+  Object.values(views).forEach(v => v.classList.remove("active"));
+  views[name].classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.idx];
+  $("quizCount").textContent = `${state.idx + 1} / ${QUESTIONS.length}`;
+  $("progressBar").style.width = `${((state.idx) / QUESTIONS.length) * 100}%`;
+  $("questionText").textContent = stemOf(q);
+  const box = $("optionsBox");
+  box.innerHTML = "";
+  [["A", q.a], ["B", q.b]].forEach(([key, text]) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="opt-key">${key}</span><span>${text}</span>`;
+    btn.addEventListener("click", () => choose(key));
+    box.appendChild(btn);
+  });
+}
+
+/* 题干：取该维度统一引导句，避免每题重复前缀 */
+function stemOf(q) {
+  const stems = {
+    energy: "读完触动你的段落，你更倾向于——",
+    perception: "选书与阅读时，你更看重——",
+    judgment: "面对一本书，你的第一标尺是——",
+    rhythm: "你的阅读习惯更接近——"
+  };
+  return stems[q.dim];
+}
+
+function choose(key) {
+  const q = QUESTIONS[state.idx];
+  state.answers.push({ dim: q.dim, pick: key });
+  state.idx += 1;
+  if (state.idx < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    $("progressBar").style.width = "100%";
+    renderResult();
+  }
+}
+
+function calcResult() {
+  const scores = {};
+  DIM_ORDER.forEach(d => scores[d] = { A: 0, B: 0, tie: false });
+  state.answers.forEach(a => scores[a.dim][a.pick]++);
+  const keyParts = [];
+  const ties = [];
+  DIM_ORDER.forEach(d => {
+    const s = scores[d];
+    if (s.A === s.B) {
+      s.tie = true;
+      ties.push(DIM_META[d].label);
+      keyParts.push(DIM_META[d].b.code); // 平局归 B 极，页面另注均衡
+    } else {
+      const win = s.A > s.B ? "a" : "b";
+      keyParts.push(DIM_META[d][win].code);
+    }
+  });
+  return { key: keyParts.join(""), ties, scores };
+}
+
+function renderResult() {
+  const { key, ties } = calcResult();
+  const type = TYPES[key] || TYPES["IAEC"];
+  $("resultName").textContent = type.name;
+  $("resultDesc").textContent = type.desc;
+  $("resultTip").textContent = type.tip;
+
+  // 标签：按 key 反查维度名称
+  const tagBox = $("resultTags");
+  tagBox.innerHTML = "";
+  const codeMap = {};
+  DIM_ORDER.forEach(d => {
+    codeMap[DIM_META[d].a.code] = DIM_META[d].a.name;
+    codeMap[DIM_META[d].b.code] = DIM_META[d].b.name;
+  });
+  key.split("").forEach(code => {
+    const chip = document.createElement("span");
+    chip.className = "chip chip-a";
+    chip.textContent = codeMap[code];
+    tagBox.appendChild(chip);
+  });
+
+  const tieBox = $("tieBox");
+  if (ties.length) {
+    tieBox.hidden = false;
+    tieBox.textContent = `弹性均衡：${ties.join("、")} 两个方向你都能灵活切换，阅读方式并不固定。`;
+  } else {
+    tieBox.hidden = true;
+  }
+  showView("result");
+}
+
+/* ===================== 事件 ===================== */
+$("startBtn").addEventListener("click", () => {
+  state.idx = 0; state.answers = [];
+  renderQuestion();
+  showView("quiz");
+});
+$("retakeBtn").addEventListener("click", () => {
+  state.idx = 0; state.answers = [];
+  renderQuestion();
+  showView("quiz");
+});
+$("homeBtn").addEventListener("click", () => showView("home"));
+$("brandHome").addEventListener("click", (e) => { e.preventDefault(); showView("home"); });
+
+/* 主题切换 */
+const root = document.documentElement;
+function applyTheme(t) {
+  root.setAttribute("data-theme", t);
+  $("iconMoon").hidden = t === "dark";
+  $("iconSun").hidden = t !== "dark";
+  try { localStorage.setItem("reader-tetrad-theme", t); } catch (e) {}
+}
+(function initTheme() {
+  let t = "light";
+  try { t = localStorage.getItem("reader-tetrad-theme") || "light"; } catch (e) {}
+  applyTheme(t);
+})();
+$("themeToggle").addEventListener("click", () => {
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+</script>
+</body>
+</html>
